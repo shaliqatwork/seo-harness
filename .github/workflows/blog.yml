@@ -1,0 +1,35 @@
+name: Blog draft
+# Tue and Thu 10:00 UTC = 5:00am Eastern in winter. Saves a WordPress DRAFT only.
+on:
+  schedule: [{cron: "0 10 * * 2,4"}]
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: {group: harness-state, cancel-in-progress: false}
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+      WP_USER: ${{ secrets.WP_USER }}
+      WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+      SMTP_HOST: ${{ secrets.SMTP_HOST }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT }}
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      SMTP_FROM: ${{ secrets.SMTP_FROM }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with: {config_yaml: "${{ secrets.HARNESS_CONFIG_YAML }}"}
+      - run: npm install -g @anthropic-ai/claude-code
+      - run: python -m harness blog
+      - name: Save state
+        if: always()
+        run: |
+          git config user.name "seo-harness-bot"
+          git config user.email "seo-harness-bot@users.noreply.github.com"
+          git add state content/queue.json
+          git diff --cached --quiet || git commit -m "chore(state): ${{ github.workflow }} run [skip ci]"
+          git pull --rebase --autostash && git push

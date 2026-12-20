@@ -1,0 +1,9 @@
+.env
+*service-account*.json
+config.local.yaml
+.venv/
+__pycache__/
+.pytest_cache/
+reports/
+state/backups/
+config.yaml

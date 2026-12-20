@@ -1,0 +1,47 @@
+# Copy to config.yaml. Secrets go in GitHub Secrets / .env, never here.
+site_url: https://example.com
+site_name: Example
+timezone: America/New_York
+
+# Queries containing these count as brand searches.
+brand_terms: [example, examplehq]
+
+gsc_property: sc-domain:example.com      # or https://example.com/
+ga4_property_id: "123456789"
+ga4_hostnames: [example.com, www.example.com]
+signup_event: sign_up
+
+goals:
+  start: 2027-01-01
+  end: 2027-03-31
+  organic_users_baseline: 260
+  organic_users_target: 572
+  signups_baseline: 10
+  signups_target: 20
+
+report_to: [you@example.com]
+alert_to: [you@example.com]
+
+crawl:
+  max_pages: 300
+  delay_seconds: 0.5
+  extra_start_urls: []        # e.g. https://blog.example.com/
+  extra_hosts: []
+
+wordpress:
+  url: https://blog.example.com
+  seo_plugin: rankmath        # or yoast
+
+blog:
+  new_per_month: 4
+  refresh_per_month: 3
+  min_internal_links: 3
+  word_range: [900, 2500]
+  forbidden_terms: []         # e.g. competitor names
+
+keywords:
+  min_impressions: 50
+  topics:
+    pricing: {patterns: [price, pricing, cost], value: 3}
+    comparison: {patterns: [alternative, alternatives, compare, vs], value: 3}
+    how-to: {patterns: [how to], value: 2}

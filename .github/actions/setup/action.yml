@@ -1,0 +1,19 @@
+name: Set up harness
+description: Python, dependencies, config and Google credentials
+inputs:
+  config_yaml: {required: true, description: Contents of config.yaml}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with: {python-version: "3.12", cache: pip}
+    - run: pip install -r requirements.txt
+      shell: bash
+    - name: Write config.yaml from secret
+      shell: bash
+      env: {CONFIG_YAML: "${{ inputs.config_yaml }}"}
+      run: |
+        if [ ! -f config.yaml ]; then
+          if [ -z "$CONFIG_YAML" ]; then echo "::error::Add the HARNESS_CONFIG_YAML secret (see README)"; exit 1; fi
+          printf '%s' "$CONFIG_YAML" > config.yaml
+        fi

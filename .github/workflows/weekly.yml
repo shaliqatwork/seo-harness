@@ -1,0 +1,36 @@
+name: Weekly audit
+# Monday 11:00 UTC = 6:00am Eastern in winter.
+on:
+  schedule: [{cron: "0 11 * * 1"}]
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: {group: harness-state, cancel-in-progress: false}
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+      WP_USER: ${{ secrets.WP_USER }}
+      WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+      SMTP_HOST: ${{ secrets.SMTP_HOST }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT }}
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      SMTP_FROM: ${{ secrets.SMTP_FROM }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with: {config_yaml: "${{ secrets.HARNESS_CONFIG_YAML }}"}
+      - run: python -m harness weekly
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: audit-report, path: reports/, retention-days: 90}
+      - name: Save state
+        if: always()
+        run: |
+          git config user.name "seo-harness-bot"
+          git config user.email "seo-harness-bot@users.noreply.github.com"
+          git add state content/queue.json
+          git diff --cached --quiet || git commit -m "chore(state): ${{ github.workflow }} run [skip ci]"
+          git pull --rebase --autostash && git push
